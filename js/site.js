@@ -185,6 +185,24 @@
     const hello = document.getElementById('intro') ? 4200 : (window.__lcFirst ? 1500 : 0);
     if (hello) setTimeout(() => pick.classList.add('is-hello'), hello);
     /* sur écran tactile, le message s'ouvre au toucher puis se replie */
+    /* sur téléphone, les crayons restent rangés dans un petit onglet ; on le touche pour les sortir */
+    const small = matchMedia('(max-width: 760px)');
+    const tab = document.createElement('button');
+    tab.className = 'pick__tab'; tab.type = 'button';
+    tab.setAttribute('aria-label', 'Choisir la couleur du site'); tab.setAttribute('aria-expanded', 'false');
+    pick.prepend(tab);
+    const drawTab = () => {
+      const on = pens.find(b => b.getAttribute('aria-checked') === 'true') || pens[0];
+      const c = on.querySelector('rect').getAttribute('fill');
+      tab.innerHTML = '<svg viewBox="0 0 64 20" aria-hidden="true"><rect x="0" y="2" width="44" height="16" rx="1" fill="' + c + '"/><rect x="0" y="2" width="44" height="4" fill="#fff" opacity=".25"/><path d="M44 2 L60 10 L44 18 Z" fill="#E9C99A"/><path d="M55 7.5 L60 10 L55 12.5 Z" fill="' + c + '"/></svg>';
+    };
+    const fold = () => { pick.classList.remove('is-out', 'is-open'); tab.setAttribute('aria-expanded', 'false'); };
+    let ft;
+    tab.addEventListener('click', () => { pick.classList.add('is-out'); tab.setAttribute('aria-expanded', 'true'); (pens.find(b => b.getAttribute('aria-checked') === 'true') || pens[0]).focus({ preventScroll: true }); });
+    pens.forEach(b => b.addEventListener('click', () => { drawTab(); if (small.matches) { clearTimeout(ft); ft = setTimeout(fold, 1300); } }));
+    document.addEventListener('pointerdown', e => { if (pick.classList.contains('is-out') && !pick.contains(e.target)) fold(); });
+    pick.addEventListener('keydown', e => { if (e.key === 'Escape' && pick.classList.contains('is-out')) { fold(); tab.focus(); } });
+    drawTab();
     let t; pick.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; pick.classList.add('is-open'); clearTimeout(t); t = setTimeout(() => { pick.classList.remove('is-open'); document.activeElement && pick.contains(document.activeElement) && document.activeElement.blur(); }, 2600); });
 
   /* ---- Plan des lieux : carte interactive (Leaflet, chargée à l'approche) ---- */
